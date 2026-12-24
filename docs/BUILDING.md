@@ -167,9 +167,9 @@ On Ubuntu these are `binutils-mingw-w64-x86-64 g++-mingw-w64-x86-64 mingw-w64`.
 Then build with `AR`, `CC` and `CXX` pointing to the mingw compiler tools, like so:
 
 ```
-export AR=x86_64-w64-mingw32-gcc
-export CC=x86_64-w64-mingw32-gcc
-export CXX=x86_64-w64-mingw32-g++
+export AR=x86_64-w64-mingw32-gcc-ar-posix
+export CC=x86_64-w64-mingw32-gcc-posix
+export CXX=x86_64-w64-mingw32-g++-posix
 export EXE_WRAPPER=wine # for running generated windows binaries
 export PKG_CONFIG=false # ignore pkg-config from base system
 # make etc..
