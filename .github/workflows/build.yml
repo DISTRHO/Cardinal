@@ -252,19 +252,12 @@ jobs:
           files: |
             ${{ github.event.repository.name }}-*.pkg
 
-  mod-plugin-builder:
+  darkglass-anagram:
     strategy:
       matrix:
         include:
           - name: darkglass-anagram
             target: darkglass-anagram
-          - name: modduo
-            target: modduo-static
-            extraflags: MODDUO=true
-          - name: modduox
-            target: modduox-static
-          - name: moddwarf
-            target: moddwarf
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -272,7 +265,7 @@ jobs:
           submodules: recursive
       - name: Set up cache
         uses: actions/cache@v4
-        id: mpb-cache
+        id: darkglass-anagram-cache
         with:
           path: |
             ~/mod-workdir
@@ -284,13 +277,13 @@ jobs:
           sudo apt-get install -yqq pandoc texlive-latex-recommended texlive-latex-extra
           sudo apt-get clean
       - name: Bootstrap toolchain
-        if: steps.mpb-cache.outputs.cache-hit != 'true'
+        if: steps.darkglass-anagram-cache.outputs.cache-hit != 'true'
         run: |
-          git clone --depth=1 https://github.com/moddevices/mod-plugin-builder.git deps/mod-plugin-builder
-          sed -i "s/CT_LOG_PROGRESS_BAR=y/CT_LOG_PROGRESS_BAR=n/" deps/mod-plugin-builder/toolchain/*.config
-          $(pwd)/deps/mod-plugin-builder/bootstrap.sh ${{ matrix.target }} minimal && $(pwd)/deps/mod-plugin-builder/.clean-install.sh ${{ matrix.target }}
+          git clone --depth=1 https://github.com/Darkglass-Electronics/plugin-builder.git deps/plugin-builder
+          sed -i "s/CT_LOG_PROGRESS_BAR=y/CT_LOG_PROGRESS_BAR=n/" deps/plugin-builder/toolchain/*.config
+          $(pwd)/deps/plugin-builder/bootstrap.sh ${{ matrix.target }} minimal && $(pwd)/deps/plugin-builder/.clean-install.sh ${{ matrix.target }}
       - name: Build for modaudio
-        if: steps.mpb-cache.outputs.cache-hit == 'true'
+        if: steps.darkglass-anagram-cache.outputs.cache-hit == 'true'
         run: |
           make HEADLESS=true ${{ matrix.name }}-features
           make HEADLESS=true ${{ matrix.extraflags }} ${{ matrix.name }} -j $(nproc)
@@ -298,7 +291,7 @@ jobs:
         id: slug
         run: echo "SHA8=$(echo ${{ github.sha }} | cut -c1-8)" >> $GITHUB_ENV
       - name: Pack binaries
-        if: steps.mpb-cache.outputs.cache-hit == 'true'
+        if: steps.darkglass-anagram-cache.outputs.cache-hit == 'true'
         run: |
           tar -c -h --hard-dereference -z -f ${{ github.event.repository.name }}-${{ matrix.name }}-${{ github.event.pull_request.number || env.SHA8 }}.tar.gz -C bin $(ls bin | grep lv2)
       - uses: actions/upload-artifact@v4
