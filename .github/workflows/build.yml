@@ -385,6 +385,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: ubuntu:22.04
+      options: --privileged
     steps:
       - name: Install git
         run: |
