@@ -238,11 +238,6 @@ jobs:
             ${{ github.event.repository.name }}-*.pkg
 
   darkglass-anagram:
-    strategy:
-      matrix:
-        include:
-          - name: darkglass-anagram
-            target: darkglass-anagram
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
@@ -253,8 +248,8 @@ jobs:
         id: darkglass-anagram-cache
         with:
           path: |
-            ~/mod-workdir
-          key: ${{ matrix.target }}-v${{ env.CACHE_VERSION }}
+            ~/darkglass-linux-workdir
+          key: darkglass-anagram-v${{ env.CACHE_VERSION }}
       - name: Set up dependencies
         run: |
           sudo apt-get update -qq
@@ -266,22 +261,22 @@ jobs:
         run: |
           git clone --depth=1 https://github.com/Darkglass-Electronics/plugin-builder.git deps/plugin-builder
           sed -i "s/CT_LOG_PROGRESS_BAR=y/CT_LOG_PROGRESS_BAR=n/" deps/plugin-builder/toolchain/*.config
-          $(pwd)/deps/plugin-builder/bootstrap.sh ${{ matrix.target }} minimal && $(pwd)/deps/plugin-builder/.clean-install.sh ${{ matrix.target }}
-      - name: Build for modaudio
+          $(pwd)/deps/plugin-builder/bootstrap.sh darkglass-anagram minimal && $(pwd)/deps/plugin-builder/.clean-install.sh darkglass-anagram
+      - name: Build for anagram
         if: steps.darkglass-anagram-cache.outputs.cache-hit == 'true'
         run: |
-          make HEADLESS=true ${{ matrix.name }}-features
-          make HEADLESS=true ${{ matrix.extraflags }} ${{ matrix.name }} -j $(nproc)
+          make HEADLESS=true darkglass-anagram-features
+          make HEADLESS=true darkglass-anagram -j $(nproc)
       - name: Set sha8
         id: slug
         run: echo "SHA8=$(echo ${{ github.sha }} | cut -c1-8)" >> $GITHUB_ENV
       - name: Pack binaries
         if: steps.darkglass-anagram-cache.outputs.cache-hit == 'true'
         run: |
-          tar -c -h --hard-dereference -z -f ${{ github.event.repository.name }}-${{ matrix.name }}-${{ github.event.pull_request.number || env.SHA8 }}.tar.gz -C bin $(ls bin | grep lv2)
+          tar -c -h --hard-dereference -z -f ${{ github.event.repository.name }}-darkglass-anagram-${{ github.event.pull_request.number || env.SHA8 }}.tar.gz -C bin $(ls bin | grep lv2)
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ github.event.repository.name }}-${{ matrix.name }}-${{ github.event.pull_request.number || env.SHA8 }}
+          name: ${{ github.event.repository.name }}-darkglass-anagram-${{ github.event.pull_request.number || env.SHA8 }}
           path: |
             *.tar.gz
 
