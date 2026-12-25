@@ -3,7 +3,7 @@ name: build
 on: [push, pull_request]
 
 env:
-  CACHE_VERSION: 15
+  CACHE_VERSION: 16
   CARDINAL_UNDER_WINE: 1
   CIBUILD: true
   DEBIAN_FRONTEND: noninteractive
@@ -245,7 +245,7 @@ jobs:
           submodules: recursive
       - name: Set up cache
         uses: actions/cache@v6
-        id: darkglass-anagram-cache
+        id: darkglass-anagram-cache-v2
         with:
           path: |
             ~/darkglass-linux-workdir
@@ -257,13 +257,13 @@ jobs:
           sudo apt-get install -yqq pandoc texlive-latex-recommended texlive-latex-extra
           sudo apt-get clean
       - name: Bootstrap toolchain
-        if: steps.darkglass-anagram-cache.outputs.cache-hit != 'true'
+        if: steps.darkglass-anagram-cache-v2.outputs.cache-hit != 'true'
         run: |
           git clone --depth=1 https://github.com/Darkglass-Electronics/plugin-builder.git deps/plugin-builder
           sed -i "s/CT_LOG_PROGRESS_BAR=y/CT_LOG_PROGRESS_BAR=n/" deps/plugin-builder/toolchain/*.config
-          $(pwd)/deps/plugin-builder/bootstrap.sh darkglass-anagram minimal && $(pwd)/deps/plugin-builder/.clean-install.sh darkglass-anagram
+          $(pwd)/deps/plugin-builder/bootstrap.sh darkglass-anagram-gcc15 minimal && $(pwd)/deps/plugin-builder/.clean-install.sh darkglass-anagram-gcc15
       - name: Build for anagram
-        if: steps.darkglass-anagram-cache.outputs.cache-hit == 'true'
+        if: steps.darkglass-anagram-cache-v2.outputs.cache-hit == 'true'
         run: |
           make HEADLESS=true darkglass-anagram-features
           make HEADLESS=true darkglass-anagram -j $(nproc)
@@ -271,7 +271,7 @@ jobs:
         id: slug
         run: echo "SHA8=$(echo ${{ github.sha }} | cut -c1-8)" >> $GITHUB_ENV
       - name: Pack binaries
-        if: steps.darkglass-anagram-cache.outputs.cache-hit == 'true'
+        if: steps.darkglass-anagram-cache-v2.outputs.cache-hit == 'true'
         run: |
           tar -c -h --hard-dereference -z -f ${{ github.event.repository.name }}-darkglass-anagram-${{ github.event.pull_request.number || env.SHA8 }}.tar.gz -C bin $(ls bin | grep lv2)
       - uses: actions/upload-artifact@v7

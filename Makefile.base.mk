@@ -64,7 +64,7 @@ BASE_FLAGS += -I$(abspath $(ROOT)/include)
 BASE_FLAGS += -I$(abspath $(ROOT)/include/simd-compat)
 BASE_FLAGS += -I$(RACK_DEP_PATH)/include
 
-ifeq ($(MOD_BUILD),true)
+ifeq ($(DG_BUILDER),true)
 BASE_FLAGS += -DSIMDE_ENABLE_OPENMP -fopenmp
 LINK_FLAGS += -fopenmp
 endif
@@ -129,11 +129,6 @@ BUILD_CXX_FLAGS += -U_GLIBCXX_ASSERTIONS -Wp,-U_GLIBCXX_ASSERTIONS
 # Ignore bad behaviour from Rack API
 BUILD_CXX_FLAGS += -Wno-format-security
 
-# Ignore warnings from simde
-ifeq ($(MOD_BUILD),true)
-BUILD_CXX_FLAGS += -Wno-overflow
-endif
-
 # lots of warnings from VCV side
 BASE_FLAGS += -Wno-unused-parameter
 BASE_FLAGS += -Wno-unused-variable
@@ -187,9 +182,6 @@ BUILD_C_FLAGS += -std=gnu11
 
 ifneq ($(MACOS),true)
 BUILD_CXX_FLAGS += -faligned-new -Wno-abi
-ifeq ($(MOD_BUILD),true)
-BUILD_CXX_FLAGS += -std=gnu++17
-endif
 endif
 
 endif
