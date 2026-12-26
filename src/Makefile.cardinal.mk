@@ -200,16 +200,6 @@ else
 CLAP_RESOURCES = $(CORE_RESOURCES:%=$(TARGET_DIR)/Cardinal.clap/resources/%)
 endif
 
-# Install modgui resources if MOD build
-ifeq ($(MOD_BUILD),true)
-ifneq ($(CARDINAL_VARIANT),mini)
-LV2_RESOURCES += $(TARGET_DIR)/$(NAME).lv2/Plateau_Reverb.ttl
-LV2_RESOURCES += $(TARGET_DIR)/$(NAME).lv2/modgui.ttl
-LV2_RESOURCES += $(TARGET_DIR)/$(NAME).lv2/modgui/documentation.pdf
-LV2_RESOURCES += $(TARGET_DIR)/$(NAME).lv2/modgui
-endif
-endif
-
 ifeq ($(CARDINAL_VARIANT),mini)
 LV2_RESOURCES += $(TARGET_DIR)/$(NAME).lv2/modgui/screenshot.png
 LV2_RESOURCES += $(TARGET_DIR)/$(NAME).lv2/modgui/thumbnail.png
@@ -270,10 +260,7 @@ BASE_FLAGS += -DPRIVATE=
 # --------------------------------------------------------------
 # Extra flags for MOD and Mini stuff
 
-ifeq ($(MOD_BUILD),true)
-BASE_FLAGS += -DDISTRHO_PLUGIN_MINIMUM_BUFFER_SIZE=0xffff
-BASE_FLAGS += -DDISTRHO_PLUGIN_USES_MODGUI=1
-else ifeq ($(CARDINAL_VARIANT),mini)
+ifeq ($(CARDINAL_VARIANT),mini)
 BASE_FLAGS += -DDISTRHO_PLUGIN_MINIMUM_BUFFER_SIZE=0xffff
 endif
 
@@ -495,17 +482,10 @@ $(TARGET_DIR)/$(NAME).lv2/resources/%: ../Rack/res/%
 	-@mkdir -p "$(shell dirname $@)"
 	$(SILENT)ln -sf $(abspath $<) $@
 
-ifeq ($(MOD_BUILD),true)
+ifeq ($(DG_BUILDER),true)
 $(TARGET_DIR)/$(NAME).lv2/resources/%.svg: ../Rack/res/%.svg ../../deps/svg2stub.py
 	-@mkdir -p "$(shell dirname $@)"
 	$(SILENT)python3 ../../deps/svg2stub.py $< $@
-
-$(TARGET_DIR)/$(NAME).lv2/%.ttl: ../MOD/$(NAME).lv2/%.ttl
-	-@mkdir -p "$(shell dirname $@)"
-	$(SILENT)ln -sf $(abspath $<) $@
-
-$(TARGET_DIR)/$(NAME).lv2/modgui/documentation.pdf: ../../docs/MODDEVICES.md $(TARGET_DIR)/$(NAME).lv2/modgui
-	(cd ../../docs/ && pandoc MODDEVICES.md -f markdown+implicit_figures -o $(abspath $@))
 endif
 
 $(TARGET_DIR)/Cardinal.vst/resources/%: ../Rack/res/%
