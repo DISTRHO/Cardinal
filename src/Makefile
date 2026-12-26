@@ -48,6 +48,7 @@ RACK_FILES += override/Model.cpp
 RACK_FILES += override/ModuleWidget.cpp
 RACK_FILES += override/OpenGlWidget.cpp
 RACK_FILES += override/Scene.cpp
+RACK_FILES += override/RailWidget.cpp
 
 RACK_FILES += Rack/dep/pffft/pffft.c
 RACK_FILES += Rack/dep/pffft/fftpack.c
@@ -73,6 +74,7 @@ IGNORED_FILES += Rack/src/app/Browser.cpp
 IGNORED_FILES += Rack/src/app/MenuBar.cpp
 IGNORED_FILES += Rack/src/app/MidiDisplay.cpp
 IGNORED_FILES += Rack/src/app/ModuleWidget.cpp
+IGNORED_FILES += Rack/src/app/RailWidget.cpp
 IGNORED_FILES += Rack/src/app/Scene.cpp
 IGNORED_FILES += Rack/src/app/TipWindow.cpp
 IGNORED_FILES += Rack/src/dsp/minblep.cpp
