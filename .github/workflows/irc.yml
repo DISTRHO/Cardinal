@@ -1,6 +1,6 @@
 name: irc
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
   notification:
@@ -8,14 +8,17 @@ jobs:
     name: IRC notification
     steps:
       - name: Format message
+        id: message
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_COMMIT_MSG: ${{ github.event.commits[0].message }}
+          GITHUB_COMMIT_URL: ${{ github.event.commits[0].url }}
         run: |
-          echo commitmessage=$(echo "${{ github.event.commits[0].message }}" | head -n 1) >> $GITHUB_ENV
-      - name: Format message
-        run: |
-          echo message="${{ github.actor }} pushed ${{ env.commitmessage }} ${{ github.event.commits[0].url }}" >> $GITHUB_ENV
+          message="${GITHUB_ACTOR} pushed ${GITHUB_COMMIT_MSG%%$'\n'*} ${GITHUB_COMMIT_URL}"
+          echo "GITHUB_MESSAGE=${message}" >> $GITHUB_ENV
       - name: IRC notification
         uses: Gottox/irc-message-action@v2
         with:
           channel: '#cardinal'
           nickname: github-event-bot
-          message: ${{ env.message }}
+          message: ${{ env.GITHUB_MESSAGE }}
