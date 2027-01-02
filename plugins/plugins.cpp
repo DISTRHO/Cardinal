@@ -3255,6 +3255,7 @@ static void initStatic__Sapphire()
     const StaticPluginLoader spl(p, "Sapphire");
     if (spl.ok())
     {
+        p->addModel(modelSapphireBelle);
         p->addModel(modelSapphireChaops);
         p->addModel(modelSapphireEcho);
         p->addModel(modelSapphireEchoOut);
